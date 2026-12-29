@@ -1,0 +1,24 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass   # local development only
+      MYSQL_DATABASE: ecommerce
+      MYSQL_USER: app
+      MYSQL_PASSWORD: apppass
+    ports: ["3306:3306"]
+    volumes: [mysql_data:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uapp", "-papppass"]
+      interval: 5s
+      retries: 20
+  product:
+    build: ./services/product
+    environment:
+      DATABASE_URL: mysql+pymysql://app:apppass@mysql:3306/ecommerce
+    ports: ["8000:8000"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+volumes:
+  mysql_data:
